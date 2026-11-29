@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jadash / Yashán — buscador de productos</title>
+<meta name="description" content="Busca un producto y ve si tiene tema de jadash (yashán/jadash), qué código revisar y la fuente. Por nombre, código de barras o foto.">
+<meta name="theme-color" content="#1f4d3a">
+<meta property="og:title" content="Jadash / Yashán — buscador de productos">
+<meta property="og:description" content="¿Es yashán? Busca por nombre, código de barras o foto del empaque. Listas 5787 de Yoshon Network, Star-K, COR, KLBD y más.">
+<meta property="og:image" content="og.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yashán">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+  <a class="brand" href="#/" aria-label="Inicio" data-ia="aria-label:home">
+    <img src="icons/icon-192.png" alt="" width="34" height="34">
+    <span><strong data-i="brand">Jadash / Yashán</strong><small id="updated">Datos 5787</small></span>
+  </a>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="es" lang="es" aria-pressed="true">ES</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button></div>
+  </div>
+  <nav class="nav" aria-label="Secciones" data-ia="aria-label:navlabel">
+    <a href="#/" data-route="buscar" data-i="nav-buscar">Buscar</a>
+    <a href="#/establecimientos" data-route="establecimientos" data-i="nav-est">Establecimientos</a>
+    <a href="#/fecha" data-route="fecha" data-i="nav-fecha">Fecha</a>
+    <a href="#/reglas" data-route="reglas" data-i="nav-reglas">Reglas</a>
+    <a href="#/fuentes" data-route="fuentes" data-i="nav-fuentes">Fuentes</a>
+    <a href="#/ayuda" data-route="ayuda" data-i="nav-ayuda">Ayuda</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section id="view-buscar" class="view" aria-labelledby="h-buscar">
+    <h1 id="h-buscar" class="sr-only" data-i="h-buscar">Buscar producto</h1>
+    <form id="search-form" class="search" role="search" autocomplete="off">
+      <label for="q" class="sr-only" data-i="q-label">Producto, marca o grano</label>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" data-ia="placeholder:q-ph" placeholder="Producto o marca (ej. Cheerios, Quaker, harina)" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button type="button" id="clear" class="clear" aria-label="Borrar" data-ia="aria-label:clear" hidden>×</button>
+    </form>
+    <div class="actions">
+      <button type="button" id="btn-scan" class="act" data-i="btn-scan"><span aria-hidden="true">▥</span> Código de barras</button>
+      <button type="button" id="btn-photo" class="act" data-i="btn-photo"><span aria-hidden="true">📷</span> Foto del empaque</button>
+      <input type="file" id="photo-input" accept="image/*" capture="environment" hidden>
+      <input type="file" id="barcode-file" accept="image/*" capture="environment" hidden>
+    </div>
+    <div id="status-line" class="status-line" role="status" aria-live="polite"></div>
+    <div id="scanner" class="scanner" hidden>
+      <div id="reader"></div>
+      <div class="scanner-bar">
+        <button type="button" id="scan-file" class="small" data-i="scan-file">Usar foto del código</button>
+        <button type="button" id="scan-stop" class="small" data-i="scan-stop">Cerrar</button>
+      </div>
+    </div>
+    <div id="lookup" class="lookup" hidden></div>
+    <div id="results" class="results"></div>
+    <div id="intro" class="intro">
+      <p class="legend" data-i="legend"><span class="pill yashan">✅ Yashán</span><span class="pill checar">⚠️ Checar código</span><span class="pill jadash">⛔ Jadash</span><span class="pill sin_info">❓ Sin info</span></p>
+      <div id="quick" class="quick"></div>
+      <div class="card note">
+        <h2 data-i="key-h">Lo más importante esta temporada</h2>
+        <ul id="key-dates"></ul>
+        <p data-i="key-all"><a href="#/reglas">Ver todas las reglas generales →</a></p>
+      </div>
+      <a class="card est-banner" href="#/establecimientos" data-i="est-banner"><span aria-hidden="true">🏪</span> <span><strong>Establecimientos en México</strong><br>Lugares que usan harina yashán →</span></a>
+    </div>
+  </section>
+
+  <section id="view-establecimientos" class="view" hidden aria-labelledby="h-est">
+    <h1 id="h-est" data-i="h-est">Establecimientos en México</h1>
+    <p data-i="est-intro">Según <strong>Yashan México</strong>, estos establecimientos utilizan harina yashán.</p>
+    <div class="card warn-box" data-i="est-warn"><strong>⚠️ Pregunta en cada lugar qué productos están hechos con esa harina.</strong> Que el lugar use harina yashán no garantiza que cada producto que vende sea yashán.</div>
+    <div id="est-grid" class="est-grid"></div>
+    <blockquote class="est-src" data-i="est-src">«Gracias a la colaboración del Sr. David Esquenazi. Nos complace informarles que los siguientes establecimientos utilizan harina yashan.» … «Favor de revisar con cada establecimiento los productos elaborados con esa harina.»<br><span class="muted">— Yashan México (historia de Instagram, noviembre 2026). Logos tomados de esa publicación.</span></blockquote>
+    <p data-i="est-more"><strong>Información orientativa — consultar con su rab.</strong> ¿Conoces otro lugar que use harina yashán? Escríbenos a <a href="mailto:fa8b5f@mail.instinct.com?subject=App%20Jadash%20-%20Establecimientos">fa8b5f@mail.instinct.com</a>.</p>
+  </section>
+
+  <section data-i="fecha" id="view-fecha" class="view" hidden aria-labelledby="h-fecha">
+    <h1 id="h-fecha">¿Cómo leo la fecha?</h1>
+    <p>Cada lista compara con una fecha distinta del empaque. Primero fíjate <strong>de qué lista</strong> viene el dato (sale en cada resultado) y luego busca esa fecha o código.</p>
+    <p class="jump"><a href="#/fecha" data-scroll="nofecha">¿No encuentras la fecha? ↓</a></p>
+
+    <div class="card">
+      <h2>Star-K (guía rápida 5787)</h2>
+      <p>Las fechas como <strong>10-1-27</strong> son <strong>mes-día-año</strong>: 1 oct 2027. Star-K dice: <em>«Date listed below or earlier is yoshon. If later, assume it is chodosh.»</em> (la fecha de la lista o antes es yashán; si es posterior, asume que es jadash).</p>
+      <p>Star-K no dice en cada producto qué fecha del empaque es. Cuando la fecha de la lista está en el futuro (como 10-1-27), normalmente es la de consumo preferente: <strong>«Best by»</strong>, <strong>«Better if used by»</strong>, <strong>«BB»</strong> o <strong>«Best before»</strong>. En harinas Star-K aclara que sus fechas <em>«are generally based on 12-mo. expiration codes»</em> (algunos molinos usan 18 meses; integral, hasta 6).</p>
+      <p><strong>Códigos de 4 dígitos</strong> (ej. 2746) son fecha juliana: <em>«274 is the day and 6 is the year»</em>. Si la lista dice 2746 (1 oct 2026), el empaque puede decir 274 o menos.</p>
+      <p class="hint"><strong>Ejemplo — Betty Crocker pizza crust, 10-1-27:</strong> si el empaque dice «Better if used by» 30 sep 2027 o antes → ✅ yashán. Si dice 2 oct 2027 o después → ⛔ jadash.</p>
+    </div>
+
+    <div class="card">
+      <h2>Yoshon Network (tabla general)</h2>
+      <p>Aquí es al revés: <em>«These are NOT Best By dates»</em>. Son fechas de <strong>empaque</strong>: si se empacó ese día o antes, es yashán.</p>
+      <p>Usa <strong>código juliano</strong>: el día del año (001 a 365) y el año con 1 o 2 dígitos, <em>«either before or after»</em> (antes o después).</p>
+      <p class="hint"><strong>Ejemplo — avena, corte 1 oct 2026 = día 274, año 6 o 26.</strong> En el empaque puede verse <code>6274</code>, <code>26274</code>, <code>2746</code> o <code>27426</code>.<br>
+      <code>6250</code> = día 250 de 2026 (7 sep) → antes → ✅ yashán.<br>
+      <code>6290</code> = día 290 (17 oct) → después → ⛔ jadash.</p>
+      <p>Excepción: en esa misma tabla, la sección de cereales con molino propio (p. ej. Malt-O-Meal Golden Puffs) sí usa <strong>Best By</strong>. El resultado lo indica.</p>
+      <details><summary>Tabla: día juliano del 1 de cada mes (2026)</summary>
+        <table class="jt"><tr><td>1 ene</td><td>001</td><td>1 jul</td><td>182</td></tr><tr><td>1 feb</td><td>032</td><td>1 ago</td><td>213</td></tr><tr><td>1 mar</td><td>060</td><td>1 sep</td><td>244</td></tr><tr><td>1 abr</td><td>091</td><td>1 oct</td><td>274</td></tr><tr><td>1 may</td><td>121</td><td>1 nov</td><td>305</td></tr><tr><td>1 jun</td><td>152</td><td>1 dic</td><td>335</td></tr></table>
+        <p class="muted">Suma los días del mes: 15 oct = 274 + 14 = 288.</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>Cerveza (lista de cervezas Yoshon, feb 2026)</h2>
+      <ul>
+        <li><strong>Blue Moon:</strong> <code>APR0126</code> = mes-día-año (1 abr 2026)</li>
+        <li><strong>Coors:</strong> Best By <code>6 15 26</code> = 15 jun 2026</li>
+        <li><strong>Miller:</strong> Best By <code>06 15 6</code> = 15 jun 2026</li>
+        <li><strong>Pabst:</strong> Best By <code>6 227</code> = año 6 + día 227 (15 ago 2026)</li>
+        <li><strong>Heineken:</strong> empaque <code>6046</code> = año 6 + día 046 (15 feb 2026)</li>
+        <li><strong>Budweiser:</strong> «Freshest Before» <code>JUN 05 2026</code></li>
+        <li><strong>Mickeys:</strong> solo la 1.ª línea, <code>MAY DD 27 31</code>: ignora «MAY DD»; 27 = año + 1, 31 = semana</li>
+      </ul>
+      <p class="muted">Esa lista es de la temporada pasada. Para esta temporada, la tabla general dice que la cerveza de malta de cebada es yashán hasta el 31 dic 2026.</p>
+    </div>
+
+    <div class="card">
+      <h2>Códigos de lote</h2>
+      <ul>
+        <li><strong>Pringles:</strong> Star-K da <code>L6274</code>. Con su regla juliana: 6 = 2026 y 274 = 1 oct 2026, la fecha general del trigo. La «L» parece ser de lote (Star-K no lo explica).</li>
+        <li><strong>Harinas P&amp;H, Great Plains, Compliments (COR, Canadá):</strong> el lote empieza con 6 (2026), luego 3 dígitos del día y 2 de la planta: <code>6 203 09</code>.</li>
+        <li><strong>Robin Hood, Five Roses (COR):</strong> separa el código de planta (548, 640, 715) del código impreso en la bolsa y luego lee año y día: <code>6 251 548</code>.</li>
+        <li><strong>Kemach chow mein:</strong> <code>0926H</code> = elaborado el 9 ago 2026 (según Kemach).</li>
+      </ul>
+      <p>Si el producto tiene un formato propio en la fuente, lo verás en su resultado como <strong>«Cómo leer el código»</strong>.</p>
+    </div>
+
+    <div class="card">
+      <h2>¿Dónde viene impresa?</h2>
+      <ul>
+        <li>En el <strong>borde de arriba o de abajo</strong> de la caja o bolsa, a veces en la solapa o la pestaña.</li>
+        <li><strong>Atrás, cerca del sellado</strong> o de la costura de la bolsa.</li>
+        <li>En un <strong>costado</strong> o en la <strong>base</strong> de la caja.</li>
+        <li>Latas y botellas: fondo de la lata, cuello de la botella o el cartón del paquete.</li>
+        <li>Puede ser <strong>tinta tenue</strong> (puntitos) o <strong>grabado láser</strong> sin color: inclina el empaque contra la luz.</li>
+        <li>A veces son dos líneas: la fecha y debajo el lote, la hora o la planta.</li>
+        <li>Si hay bolsa dentro de una caja, revisa las dos.</li>
+      </ul>
+      <p class="muted">Orientación general: cada fabricante lo pone donde quiere.</p>
+    </div>
+
+    <div class="card warnbox" id="nofecha">
+      <h2>Si no encuentras la fecha</h2>
+      <ol>
+        <li><strong>Sin fecha no se puede confirmar.</strong> Trátalo como jadash / dudoso.</li>
+        <li>Busca cualquier <strong>código de lote</strong> («L…», «LOT», números o letras junto a la fecha) y tómale foto.</li>
+        <li><strong>Pregunta a la compañía</strong> con ese código y una foto del empaque:</li>
+      </ol>
+      <ul class="plain phones">
+        <li><strong>Betty Crocker / General Mills:</strong> <a href="tel:+18002487310">1-800-248-7310</a><br><span class="muted"><a href="https://www.bettycrocker.com/about-us" target="_blank" rel="noopener">bettycrocker.com</a></span></li>
+        <li><strong>Post:</strong> <a href="tel:+18004317678">1-800-431-7678</a> (llamada o mensaje)<br><span class="muted"><a href="https://www.postconsumerbrands.com/contact/" target="_blank" rel="noopener">postconsumerbrands.com</a></span></li>
+        <li><strong>Quaker (PepsiCo):</strong> <a href="tel:+18003676287">1-800-367-6287</a><br><span class="muted">L–V 9:00 a 16:30 (hora centro EE.UU.) · <a href="https://contact.pepsico.com/quaker" target="_blank" rel="noopener">contact.pepsico.com/quaker</a></span></li>
+        <li><strong>Nabisco / Mondelez:</strong> solo mensaje de texto, <a href="sms:+18645812463">1-864-581-2463</a><br><span class="muted">L–V 9:00 a 18:00 (hora del este EE.UU.) · <a href="https://www.mdlzcusthelp.com/" target="_blank" rel="noopener">mdlzcusthelp.com</a></span></li>
+        <li><strong>Kellogg's:</strong> su página ya no muestra teléfono; usa su formulario · <a href="https://www.wkkellogg.com/contact-us" target="_blank" rel="noopener">wkkellogg.com</a></li>
+      </ul>
+      <p class="muted">Números revisados en la página oficial de cada marca el 1 nov 2026. Son números de EE.UU.: desde México los 1-800 a veces no entran; en ese caso usa la página de contacto.</p>
+      <p>Ante la duda, consulta con tu rab.</p>
+    </div>
+  </section>
+
+  <section id="view-reglas" class="view" hidden aria-labelledby="h-reglas">
+    <h1 id="h-reglas" data-i="h-reglas">Reglas generales 5787</h1>
+    <div id="reglas"></div>
+  </section>
+
+  <section id="view-fuentes" class="view" hidden aria-labelledby="h-fuentes">
+    <h1 id="h-fuentes" data-i="h-fuentes">Fuentes</h1>
+    <p class="muted" data-i="fuentes-p">Cada dato del buscador viene de una de estas publicaciones. Los enlaces llevan al sitio original de cada agencia.</p>
+    <div id="fuentes"></div>
+  </section>
+
+  <section data-i="ayuda" id="view-ayuda" class="view" hidden aria-labelledby="h-ayuda">
+    <h1 id="h-ayuda">Ayuda</h1>
+    <div class="card">
+      <h2>Instalar como app</h2>
+      <h3>iPhone (Safari)</h3>
+      <ol>
+        <li>Abre esta página en <strong>Safari</strong>.</li>
+        <li>Toca el botón <strong>Compartir</strong> (el cuadro con flecha hacia arriba).</li>
+        <li>Elige <strong>«Agregar a pantalla de inicio»</strong> y luego <strong>Agregar</strong>.</li>
+      </ol>
+      <h3>Android (Chrome)</h3>
+      <ol>
+        <li>Abre esta página en <strong>Chrome</strong>.</li>
+        <li>Toca el menú <strong>⋮</strong> (arriba a la derecha).</li>
+        <li>Elige <strong>«Instalar app»</strong> o <strong>«Agregar a pantalla de inicio»</strong>.</li>
+      </ol>
+      <button type="button" id="btn-install" class="act" hidden>Instalar ahora</button>
+      <p class="muted">Después de abrirla una vez, la búsqueda por nombre funciona sin internet. El código de barras necesita internet para saber qué producto es.</p>
+    </div>
+    <div class="card">
+      <h2>Cómo leer el resultado</h2>
+      <ul class="plain">
+        <li><span class="pill yashan">✅ Yashán</span> la fuente lo marca como yashán.</li>
+        <li><span class="pill checar">⚠️ Checar</span> depende del código de fecha o de planta impreso en el empaque. El resultado dice qué buscar.</li>
+        <li><span class="pill jadash">⛔ Jadash</span> la fuente lo marca como jadash.</li>
+        <li><span class="pill sin_info">❓ Sin info</span> no hay dato del producto. Se muestra la regla general de su grano.</li>
+      </ul>
+      <p>Cada lista usa una fecha distinta: Star-K compara con la fecha impresa (normalmente «Best by»), Yoshon Network con la fecha de empaque. <a href="#/fecha">¿Cómo leo la fecha?</a> Un producto de EE.UU. que se vende en México sigue la fecha de EE.UU.</p>
+      <p>Que un producto tenga OU u otro sello <strong>no significa</strong> que sea yashán.</p>
+    </div>
+    <div class="card">
+      <h2>Buscar con la cámara</h2>
+      <p><strong>Código de barras:</strong> apunta al código. La app busca el nombre del producto en Open Food Facts (base de datos pública) y lo compara con las listas. Si la cámara en vivo no abre, usa «Usar foto del código».</p>
+      <p><strong>Foto del empaque:</strong> toma una foto donde se vea bien la marca y el nombre. La app lee el texto en el teléfono (no se sube la foto a ningún lado) y busca coincidencias. Puedes corregir las palabras leídas.</p>
+    </div>
+    <div class="card" id="contacto">
+      <h2>Contacto</h2>
+      <p>Escríbenos a <a href="mailto:fa8b5f@mail.instinct.com?subject=App%20Jadash">fa8b5f@mail.instinct.com</a> si falta un producto en la lista, si encuentras un error o para mandarnos fotos del código de fecha de productos mexicanos.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p data-i="foot"><strong>Información orientativa, puede contener errores — consultar con su rab.</strong></p>
+  <p class="muted" id="foot-meta"></p>
+  <p class="contact" data-i="foot-contact">¿Dudas, comentarios o correcciones? Escríbenos: <a href="mailto:fa8b5f@mail.instinct.com?subject=App%20Jadash">fa8b5f@mail.instinct.com</a></p>
+  <p class="muted" data-i="foot-stats">Contamos visitas de forma anónima, sin cookies ni datos personales.</p>
+</footer>
+
+<dialog id="detail" aria-labelledby="d-title">
+  <div class="dialog-body" id="detail-body"></div>
+  <form method="dialog"><button class="act wide" data-i="close">Cerrar</button></form>
+</dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
